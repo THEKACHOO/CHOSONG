@@ -1,79 +1,81 @@
 class DataFetcher {
-    constructor() {
+    constructor() {}
+    _toSongData(t) {
+        return {
+            mbid: String(t.trackId),
+            name: t.trackName,
+            duration: t.trackTimeMillis,
+            artist: { name: t.artistName },
+            album: {
+                title: t.collectionName,
+                image: [
+                    {
+                        size: 'large',
+                        '#text': (t.artworkUrl100 || '').replace('100x100', '600x600'),
+                    },
+                ],
+            },
+        };
     }
-
 
     async getSongInfos(name, limit = 1) {
-        const query = name;
+        try {
+            const url =
+                `https://itunes.apple.com/search?term=${encodeURIComponent(name)}` +
+                `&media=music&entity=song&limit=${limit}`;
 
-        const apiKey = '2b9803b8aca22fbb5ae178eef31b9b02';
-        const searchUrl = `https://ws.audioscrobbler.com/2.0/?method=track.search&track=${encodeURIComponent(query)}&api_key=${apiKey}&format=json&limit=${limit}`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        const response = await fetch(searchUrl);
+            const { results = [] } = await response.json();
 
-        const result = await response.json();
-        const tracks = result?.results?.trackmatches?.track || [];
-
-        const songs = await Promise.all(tracks.map(async (searchTrack) => {
-            try {
-                const infoUrl = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${apiKey}&artist=${encodeURIComponent(searchTrack.artist)}&track=${encodeURIComponent(searchTrack.name)}&format=json`;
-                const infoResponse = await fetch(infoUrl, {
-                    headers: {
-                        'User-Agent': 'Application LyricPost/1.0 (ohkachoo@gmail.com)',
-                    },
-                });
-                const infoResult = await infoResponse.json();
-
-                if (infoResult.track) {
-                    return new Song(infoResult.track);
-                }
-            } catch (err) {
-                console.error('Failed to fetch track info for', searchTrack.name, err);
-            }
-            return null;
-        }));
-
-        return songs.filter(song => song !== null);
-    }
-
-
-    async getTrackById(mbid) {
-        const apiKey = '2b9803b8aca22fbb5ae178eef31b9b02';
-        const requestUrl = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${apiKey}&mbid=${mbid}&format=json`;
-
-        const response = await fetch(requestUrl, {
-            headers: {
-                'User-Agent': 'Application LyricPost/1.0 (ohkachoo@gmail.com)',
-            },
-        });
-
-        if (!response.ok) return null;
-        const result = await response.json();
-
-        if (result.track) {
-            return new Song(result.track);
+            return results
+                .filter((t) => t.trackId && t.trackName)
+                .map((t) => new Song(this._toSongData(t)));
+        } catch (err) {
+            console.error('Failed to search songs:', err);
+            return [];
         }
-
-        return null;
     }
 
+    async getTrackById(id) {
+        try {
+            const response = await fetch(
+                `https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}`
+            );
+            if (!response.ok) return null;
+
+            const { results = [] } = await response.json();
+            const t = results[0];
+            if (!t || !t.trackName) return null;
+
+            return new Song(this._toSongData(t));
+        } catch (err) {
+            console.error('Failed to fetch track by id:', err);
+            return null;
+        }
+    }
 
     async getSongLyrics(artistName, trackName) {
-        const response = await fetch(
-            `https://lrclib.net/api/search?q=${artistName} ${trackName}`,
-            {
-                method: "GET",
-            }
-        );
+        try {
+            const response = await fetch(
+                `https://lrclib.net/api/search?q=${encodeURIComponent(`${artistName} ${trackName}`)}`
+            );
+            if (!response.ok) return null;
 
-        const result = await response.json();
+            const result = await response.json();
+            if (!Array.isArray(result)) return null;
 
-        const filteredResult = result.filter(
-            (data) =>
-                data.trackName.toLowerCase().trim() ===
-                trackName.toLowerCase().trim()
-        );
+            const filteredResult = result.filter(
+                (data) =>
+                    data.trackName?.toLowerCase().trim() ===
+                    trackName.toLowerCase().trim()
+            );
 
-        return filteredResult[0] ?? result[0] ?? null;
+            return filteredResult[0] ?? result[0] ?? null;
+        } catch (err) {
+            console.error('Failed to fetch lyrics:', err);
+            return null;
+        }
     }
 }
