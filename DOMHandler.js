@@ -7,7 +7,6 @@ const DOWNLOADING = "Downloading lyrics image...";
 const NO_LYRICS_FOUND = "No lyrics found<br>You can still type your own lyrics by clicking here :)";
 const NO_LYRICS_SELECTED = "No lyrics selected<br>You can still type your own lyrics by clicking here :)";
 
-// WARNA BARU
 const COLORS = [
     "#ffffff",
     "#2e2928",
@@ -25,25 +24,19 @@ class DOMHandler {
         this.selectedSongIndex = null;
         this.usedDirectLink = false;
         this.allUniqueTracks = [];
-
-        // DOM Elements
         this.errorTexts = document.querySelectorAll(".error");
         this.searchingTexts = document.querySelectorAll(".searching");
         this.screens = document.querySelectorAll(".lyrics-image-screen");
-
         this.searchInput = document.querySelector("#song-name");
         this.searchButton = document.querySelector("#search");
         this.spotifyLinkInput = document.querySelector("#spotify-link");
         this.loadLinkButton = document.querySelector("#load-link");
-
         this.cloneableSelectSong = document.querySelector(".select-song.cloneable");
         this.songSelection = document.querySelector(".song-selection");
         this.lineSelection = document.querySelector(".lines-selection");
         this.songInfoCover = document.querySelector(".song-info-cover");
         this.songInfoName = document.querySelector(".song-info-name");
         this.songInfoArtist = document.querySelector(".song-info-artist");
-
-        // Screen 4 Elements
         this.lastGoBack = document.querySelector("#last-go-back");
         this.downloadButton = document.querySelector("#download");
         this.colorSelection = document.querySelector(".color-selection");
@@ -53,13 +46,9 @@ class DOMHandler {
         this.songImage = document.querySelector(".song-image");
         this.widthSlider = document.querySelector("#width-slider");
         this.widthValue = document.querySelector("#width-value");
-        
-        // Upload foto album
         this.fileInput = document.querySelector(".song-image .file-input");
         this.albumImageWrapper = document.querySelector(".song-image .album-image-wrapper");
         this.screen4AlbumImg = document.querySelector(".song-image .screen4-album-img");
-
-        // ========== BACKGROUND MODAL REFS ==========
         this.bgModal = document.querySelector('#background-modal');
         this.bgModalOverlay = document.querySelector('#background-modal-overlay');
         this.bgModalClose = document.querySelector('#background-modal-close');
@@ -71,16 +60,12 @@ class DOMHandler {
         this.bgZoomSlider = document.querySelector('#bg-zoom-slider');
         this.bgZoomLabel = document.querySelector('#bg-zoom-label');
         this.bgUploadInput = document.querySelector('#bg-upload-input');
-
-        // See More button
         this.seeMoreBtn = document.querySelector('#see-more-btn');
-
         this.setListeners();
         this.populateColorSelection();
     }
 
     setListeners() {
-        // Screen 1
         this.searchButton.addEventListener("click", (e) => {
             e.preventDefault();
             this.findSong();
@@ -91,7 +76,6 @@ class DOMHandler {
             this.loadFromSpotifyLink();
         });
 
-        // Screen 2 - back button
         const backToSearch = document.querySelector("#back-to-search");
         if (backToSearch) {
             backToSearch.addEventListener("click", () => {
@@ -99,7 +83,6 @@ class DOMHandler {
             });
         }
 
-        // Screen 3 - back and next
         const backLine = document.querySelector("#back-line");
         if (backLine) {
             backLine.addEventListener("click", () => {
@@ -119,7 +102,6 @@ class DOMHandler {
             });
         }
 
-        // Screen 4
         if (this.lastGoBack) {
             this.lastGoBack.addEventListener("click", () => {
                 this.displayScreen(3);
@@ -165,7 +147,6 @@ class DOMHandler {
             });
         }
 
-        // Upload foto album
         if (this.fileInput) {
             this.fileInput.addEventListener("change", (e) => {
                 const file = e.target.files[0];
@@ -175,7 +156,6 @@ class DOMHandler {
             });
         }
 
-        // Contenteditable paste as plain text
         document.querySelectorAll("[contenteditable]").forEach((field) => {
             field.addEventListener("paste", function(e) {
                 e.preventDefault();
@@ -184,7 +164,6 @@ class DOMHandler {
             });
         });
 
-        // ========== BACKGROUND MODAL LISTENERS ==========
         if (this.bgOpenBtn) {
             this.bgOpenBtn.addEventListener('click', () => {
                 this.openBackgroundModal();
@@ -203,14 +182,12 @@ class DOMHandler {
             });
         }
 
-        // Escape key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && this.bgModal && this.bgModal.classList.contains('open')) {
                 this.closeBackgroundModal();
             }
         });
 
-        // Background controls
         this.bgButtons = document.querySelectorAll('[data-bg]');
 
         this.bgButtons.forEach(btn => {
@@ -221,7 +198,6 @@ class DOMHandler {
             });
         });
 
-        // ZOOM SLIDER
         if (this.bgZoomSlider) {
             this.bgZoomSlider.addEventListener('input', () => {
                 const val = this.bgZoomSlider.value;
@@ -232,7 +208,6 @@ class DOMHandler {
             });
         }
 
-        // UPLOAD BACKGROUND
         if (this.bgUploadInput) {
             this.bgUploadInput.addEventListener('change', (e) => {
                 const file = e.target.files[0];
@@ -272,7 +247,6 @@ class DOMHandler {
             });
         }
 
-        // ========== SEE MORE BUTTON ==========
         if (this.seeMoreBtn) {
             this.seeMoreBtn.addEventListener('click', () => {
                 this.showAllSongs();
@@ -280,7 +254,6 @@ class DOMHandler {
         }
     }
 
-    // ========== SHOW ALL SONGS (SEE MORE) ==========
     showAllSongs() {
         if (!this.songSelection) return;
         
@@ -294,7 +267,6 @@ class DOMHandler {
         }
     }
 
-    // ========== UPLOAD FOTO ALBUM ==========
     uploadAlbumImage(file) {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -326,7 +298,6 @@ class DOMHandler {
         this.fileInput.value = '';
     }
 
-    // ========== POPULATE COLOR ==========
     populateColorSelection() {
         if (!this.colorSelection) return;
         this.colorSelection.querySelectorAll('.select-color:not(#custom-color)').forEach(el => el.remove());
@@ -355,7 +326,6 @@ class DOMHandler {
         });
     }
 
-    // ========== BACKGROUND MODAL METHODS ==========
     openBackgroundModal() {
         if (!this.bgModal) return;
         this.bgModal.classList.add('open');
@@ -472,7 +442,6 @@ class DOMHandler {
         }
     }
 
-    // ========== LOAD FROM SPOTIFY ==========
     async loadFromSpotifyLink() {
         const url = this.spotifyLinkInput.value.trim();
         if (url === "") {
@@ -506,7 +475,6 @@ class DOMHandler {
         this.loadLinkButton.disabled = false;
     }
 
-    // ========== FIND SONG ==========
     async findSong() {
         const name = this.searchInput.value.trim();
         if (name === "") {
@@ -520,11 +488,9 @@ class DOMHandler {
         this.displaySearching(SEARCHING_FOR_SONG);
 
         try {
-            // Fetch hingga 30 lagu
             this.songs = await this.fetcher.getSongInfos(name, SONGS_TO_FETCH);
             this.usedDirectLink = false;
             
-            // Hilangkan duplikasi
             this.allUniqueTracks = this.removeDuplicateSongs(this.songs);
             
             this.populateSongSelection();
@@ -539,7 +505,6 @@ class DOMHandler {
         this.searchButton.disabled = false;
     }
 
-    // ========== REMOVE DUPLICATE SONGS ==========
     removeDuplicateSongs(songs) {
         const seen = new Map();
         const unique = [];
@@ -564,29 +529,24 @@ class DOMHandler {
 
         const tracks = this.allUniqueTracks.length > 0 ? this.allUniqueTracks : this.songs;
         
-        // Tampilkan SEMUA lagu (maksimal 30), tapi 6 pertama terlihat, sisanya disembunyikan
         const totalTracks = tracks.length;
         const firstSix = tracks.slice(0, 6);
         const remaining = tracks.slice(6);
 
-        // Tampilkan 6 lagu pertama
         firstSix.forEach((song) => {
             const clone = this.createSongElement(song);
             this.songSelection.append(clone);
         });
 
-        // Tampilkan sisa lagu dengan class hidden-song
         remaining.forEach((song) => {
             const clone = this.createSongElement(song);
             clone.classList.add('hidden-song');
             this.songSelection.append(clone);
         });
 
-        // Tampilkan atau sembunyikan tombol See More
         if (this.seeMoreBtn) {
             if (remaining.length > 0) {
                 this.seeMoreBtn.style.display = 'flex';
-                // Update teks tombol dengan jumlah lagu tersembunyi
                 this.seeMoreBtn.innerHTML = `See more (${remaining.length}) <span class="material-symbols-outlined">expand_more</span>`;
             } else {
                 this.seeMoreBtn.style.display = 'none';
@@ -598,7 +558,6 @@ class DOMHandler {
         }, SELECTION_ANIMATION_DELAY);
     }
 
-    // ========== CREATE SONG ELEMENT ==========
     createSongElement(song) {
         const clone = this.cloneableSelectSong.cloneNode(true);
         clone.classList.remove('cloneable');
@@ -639,7 +598,6 @@ class DOMHandler {
         return clone;
     }
 
-    // ========== FIND LYRICS ==========
     async findLyrics() {
         this.lineSelection.innerHTML = "";
         this.displayScreen(3);
@@ -670,7 +628,6 @@ class DOMHandler {
         this.populateLineSelection();
     }
 
-    // ========== DISPLAY SONG INFO ==========
     displaySongInfo() {
         const song = this.songs[this.selectedSongIndex];
         if (this.songInfoCover) this.songInfoCover.src = song.albumCoverUrl;
@@ -678,7 +635,6 @@ class DOMHandler {
         if (this.songInfoArtist) this.songInfoArtist.textContent = song.artists.map(a => a.name).join(", ");
     }
 
-    // ========== POPULATE LINE SELECTION ==========
     populateLineSelection() {
         let animationDelay = SELECTION_ANIMATION_DELAY;
         const lyrics = this.songs[this.selectedSongIndex].lyrics;
@@ -702,7 +658,6 @@ class DOMHandler {
         });
     }
 
-    // ========== DISPLAY SONG IMAGE ==========
     displaySongImage() {
         this.setSongImage();
         this.displayScreen(4);
@@ -715,7 +670,6 @@ class DOMHandler {
         }
     }
 
-    // ========== SET SONG IMAGE ==========
     setSongImage() {
         const song = this.songs[this.selectedSongIndex];
         
@@ -752,7 +706,6 @@ class DOMHandler {
         }
     }
 
-    // ========== SET SONG IMAGE COLOR ==========
     setSongImageColor(color) {
         if (this.songImage) {
             const bgToggle = document.getElementById("additional-bg");
@@ -766,14 +719,12 @@ class DOMHandler {
         }
     }
 
-    // ========== SET SONG IMAGE WIDTH ==========
     setSongImageWidth(width) {
         if (this.songImage) {
             this.songImage.style.width = `${width}px`;
         }
     }
 
-    // ========== TOGGLE LIGHT TEXT ==========
     toggleLightText() {
         const isActive = this.lightTextSwitch.classList.contains("active");
         const nameDiv = document.querySelector(".song-image .header .name");
@@ -791,7 +742,6 @@ class DOMHandler {
         }
     }
 
-    // ========== TOGGLE ADDITIONAL BG ==========
     toggleAdditionalBg() {
         const currentColor = this.customColorInput ? this.customColorInput.value : "#000000";
         if (this.additionalBgSwitch.classList.contains("active")) {
@@ -803,7 +753,6 @@ class DOMHandler {
         }
     }
 
-    // ========== DOWNLOAD SONG IMAGE ==========
     async downloadSongImage() {
         this.displaySearching(DOWNLOADING);
         const song = this.songs[this.selectedSongIndex];
@@ -828,7 +777,6 @@ class DOMHandler {
         }
     }
 
-    // ========== UTILITY ==========
     throwError(html) {
         this.errorTexts.forEach(el => {
             el.innerHTML = html;
