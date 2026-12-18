@@ -2,14 +2,7 @@ class DataFetcher {
     constructor() {
     }
 
-    /**
-     * Searches for songs on Last.fm
-     *
-     * @private
-     * @param {string} name
-     * @param {number} limit
-     * @returns {Song[]} an array of Song objects
-     */
+
     async getSongInfos(name, limit = 1) {
         const query = name;
 
@@ -43,13 +36,7 @@ class DataFetcher {
         return songs.filter(song => song !== null);
     }
 
-    /**
-     * Gets a single track by Last.fm track MBID
-     *
-     * @private
-     * @param {string} mbid
-     * @returns {Song|null} a Song object
-     */
+
     async getTrackById(mbid) {
         const apiKey = '2b9803b8aca22fbb5ae178eef31b9b02';
         const requestUrl = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${apiKey}&mbid=${mbid}&format=json`;
@@ -70,14 +57,7 @@ class DataFetcher {
         return null;
     }
 
-    /**
-     * Searches for song lyrics on lrclib
-     *
-     * @private
-     * @param {string} artistName
-     * @param {string} trackName
-     * @returns {object} song lyrics object
-     */
+
     async getSongLyrics(artistName, trackName) {
         const response = await fetch(
             `https://lrclib.net/api/search?q=${artistName} ${trackName}`,
